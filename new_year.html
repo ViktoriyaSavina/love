@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С наступающим Новым годом! ✨</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts with Cyrillic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #1a1b3a;
+      --bg-mid: #2b2147;
+      --bg-bottom: #47284b;
+      --glow-gold: #ffd98a;
+      --heart-pink: #ff85a2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Nunito', 'Comfortaa', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      color: #fff8f0;
+      touch-action: manipulation;
+    }
+
+    .font-title {
+      font-family: 'Comfortaa', 'Nunito', sans-serif;
+    }
+
+    /* Fullscreen snow & confetti canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Fairy lights glow */
+    .fairy-bulb {
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+    .fairy-bulb:nth-child(2n) {
+      animation-delay: 0.7s;
+      animation-duration: 3.3s;
+    }
+    .fairy-bulb:nth-child(3n) {
+      animation-delay: 1.4s;
+      animation-duration: 2.5s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    /* Stars twinkling */
+    .star {
+      position: fixed;
+      background: #fff9e6;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      animation: starPulse 3s ease-in-out infinite;
+    }
+    @keyframes starPulse {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 0.95; transform: scale(1.2); }
+    }
+
+    /* Character idle animations */
+    .characters-wrap {
+      cursor: pointer;
+      user-select: none;
+      transform-origin: center bottom;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .characters-wrap.snuggle-bounce {
+      animation: snuggleBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes snuggleBounce {
+      0% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.06, 0.94) translateY(4px); }
+      60% { transform: scale(0.97, 1.05) translateY(-10px); }
+      82% { transform: scale(1.02, 0.98) translateY(1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* Gentle breathing */
+    .breath-cat {
+      transform-origin: 155px 255px;
+      animation: breathe 4.2s ease-in-out infinite;
+    }
+    .breath-bunny {
+      transform-origin: 245px 255px;
+      animation: breathe 4.2s ease-in-out infinite 0.4s;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50% { transform: scale(1.015, 1.025) translateY(-2px); }
+    }
+
+    /* Cat tail gentle sway */
+    .cat-tail {
+      transform-origin: 105px 238px;
+      animation: tailSway 3.6s ease-in-out infinite;
+    }
+    @keyframes tailSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-10deg); }
+    }
+
+    /* Bunny ears twitch */
+    .bunny-ear-left {
+      transform-origin: 230px 140px;
+      animation: earTwitchL 5.5s ease-in-out infinite;
+    }
+    .bunny-ear-right {
+      transform-origin: 266px 140px;
+      animation: earTwitchR 6.2s ease-in-out infinite 1.2s;
+    }
+    @keyframes earTwitchL {
+      0%, 84%, 100% { transform: rotate(-12deg); }
+      89% { transform: rotate(-20deg); }
+      93% { transform: rotate(-10deg); }
+    }
+    @keyframes earTwitchR {
+      0%, 86%, 100% { transform: rotate(16deg); }
+      90% { transform: rotate(26deg); }
+      95% { transform: rotate(14deg); }
+    }
+
+    /* Eye blinking */
+    .eye-open {
+      transition: opacity 0.15s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: eyeBlink 5.2s infinite;
+    }
+    .eye-open.bunny-eye {
+      animation-delay: 1.8s;
+    }
+    .eye-happy {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .characters-wrap.is-happy .eye-open {
+      opacity: 0 !important;
+      animation: none;
+    }
+    .characters-wrap.is-happy .eye-happy {
+      opacity: 1 !important;
+    }
+
+    @keyframes eyeBlink {
+      0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+      48%, 98% { transform: scaleY(0.1); }
+    }
+
+    /* Warm blush glow when tapped */
+    .characters-wrap.is-happy .cheek-blush {
+      fill-opacity: 0.75;
+    }
+
+    /* Snuggle closer on happy tap */
+    .cat-group {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bunny-group {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .characters-wrap.is-happy .cat-group {
+      transform: translateX(6px) rotate(2deg);
+      transform-origin: 165px 255px;
+    }
+    .characters-wrap.is-happy .bunny-group {
+      transform: translateX(-6px) rotate(-2deg);
+      transform-origin: 235px 255px;
+    }
+
+    /* Floating DOM hearts */
+    .float-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30;
+      font-size: 22px;
+      will-change: transform, opacity;
+      animation: floatUp 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--drift)), calc(-50% - 75px)) scale(1.15) rotate(var(--rot));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--drift) * 1.4), calc(-50% - 145px)) scale(0.85) rotate(calc(var(--rot) * 1.4));
+      }
+    }
+
+    /* Soft frosted message card */
+    .glass-card {
+      background: rgba(255, 245, 248, 0.11);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 232, 209, 0.25);
+      box-shadow: 0 18px 45px rgba(15, 10, 35, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Festive button */
+    .btn-surprise {
+      background: linear-gradient(135deg, #ff7e9c 0%, #ffb36b 100%);
+      box-shadow: 0 8px 24px rgba(255, 126, 156, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .btn-surprise:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(255, 126, 156, 0.5);
+    }
+    .btn-surprise:active {
+      transform: translateY(1px) scale(0.97);
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-between min-h-[100dvh] px-4 pb-6 pt-12 sm:pt-14">
+
+  <!-- Background Stars Container -->
+  <div id="stars-layer" aria-hidden="true"></div>
+
+  <!-- Falling Snow & Confetti Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fairy Lights (Гирлянда) at top edge -->
+  <div class="fixed top-0 left-0 right-0 z-10 pointer-events-none overflow-hidden" aria-hidden="true">
+    <svg viewBox="0 0 1200 72" preserveAspectRatio="none" class="w-full h-14 sm:h-16">
+      <defs>
+        <radialGradient id="bulbWarm" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff8d6" stop-opacity="1" />
+          <stop offset="45%" stop-color="#ffd275" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#ffb347" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="bulbPink" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff0f4" stop-opacity="1" />
+          <stop offset="45%" stop-color="#ff9ab8" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#ff7e9c" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <!-- Cord -->
+      <path d="M-10,12 Q150,52 300,18 T600,20 T900,18 T1210,14" fill="none" stroke="rgba(255,235,215,0.28)" stroke-width="2" />
+      <!-- Bulbs -->
+      <g class="fairy-bulb"><circle cx="80" cy="30" r="18" fill="url(#bulbWarm)"/><circle cx="80" cy="30" r="5" fill="#fff5c2"/></g>
+      <g class="fairy-bulb"><circle cx="195" cy="35" r="17" fill="url(#bulbPink)"/><circle cx="195" cy="35" r="4.5" fill="#ffd6e2"/></g>
+      <g class="fairy-bulb"><circle cx="315" cy="22" r="18" fill="url(#bulbWarm)"/><circle cx="315" cy="22" r="5" fill="#fff5c2"/></g>
+      <g class="fairy-bulb"><circle cx="445" cy="36" r="18" fill="url(#bulbWarm)"/><circle cx="445" cy="36" r="5" fill="#fff5c2"/></g>
+      <g class="fairy-bulb"><circle cx="570" cy="24" r="17" fill="url(#bulbPink)"/><circle cx="570" cy="24" r="4.5" fill="#ffd6e2"/></g>
+      <g class="fairy-bulb"><circle cx="705" cy="34" r="18" fill="url(#bulbWarm)"/><circle cx="705" cy="34" r="5" fill="#fff5c2"/></g>
+      <g class="fairy-bulb"><circle cx="835" cy="24" r="17" fill="url(#bulbPink)"/><circle cx="835" cy="24" r="4.5" fill="#ffd6e2"/></g>
+      <g class="fairy-bulb"><circle cx="960" cy="36" r="18" fill="url(#bulbWarm)"/><circle cx="960" cy="36" r="5" fill="#fff5c2"/></g>
+      <g class="fairy-bulb"><circle cx="1095" cy="26" r="18" fill="url(#bulbWarm)"/><circle cx="1095" cy="26" r="5" fill="#fff5c2"/></g>
+    </svg>
+  </div>
+
+  <!-- Top Utility Controls (Sound Toggle) -->
+  <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center gap-2">
+    <button
+      id="sound-toggle"
+      type="button"
+      aria-label="Включить или выключить звук"
+      class="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-amber-100/90 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition active:scale-95"
+    >
+      <span id="sound-icon">🔇</span>
+      <span class="hidden sm:inline" id="sound-label">Звук выкл.</span>
+    </button>
+  </div>
+
+  <!-- Main Card Content -->
+  <main class="relative z-10 w-full max-w-md flex flex-col items-center text-center my-auto">
+
+    <!-- Header Title -->
+    <header class="mb-1 sm:mb-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amber-200/25 text-amber-200 text-xs font-semibold tracking-wide mb-2">
+        <span>❄️</span>
+        <span>Люблю тебя</span>
+        <span>✨</span>
+      </div>
+      <h1 class="font-title text-2xl sm:text-3xl font-bold tracking-tight text-amber-50 drop-shadow-[0_2px_12px_rgba(255,214,153,0.45)]">
+        С наступающим<br class="sm:hidden" /> Новым годом!
+      </h1>
+    </header>
+
+    <!-- Cute Brown Cat & White Bunny Inline SVG -->
+    <div
+      id="characters"
+      class="characters-wrap relative w-full max-w-[330px] sm:max-w-[370px] -mb-4 sm:-mb-5"
+      role="button"
+      tabindex="0"
+      aria-label="Нажми на котика и зайчика, чтобы они обнялись"
+    >
+      <!-- Ambient warm halo behind characters -->
+      <div class="absolute inset-x-10 bottom-6 top-12 rounded-full bg-amber-200/15 blur-2xl pointer-events-none"></div>
+
+      <svg viewBox="0 0 400 295" class="w-full h-auto drop-shadow-[0_14px_26px_rgba(12,8,28,0.45)] overflow-visible" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Fur gradients -->
+          <linearGradient id="catFur" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#b97b4b" />
+            <stop offset="100%" stop-color="#8c542d" />
+          </linearGradient>
+          <linearGradient id="bunnyFur" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#efe8e4" />
+          </linearGradient>
+          <linearGradient id="hatRed" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e84a5f" />
+            <stop offset="100%" stop-color="#b8293d" />
+          </linearGradient>
+          <linearGradient id="snowGround" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff8f2" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#dfd6e8" stop-opacity="0.88" />
+          </linearGradient>
+        </defs>
+
+        <!-- Cozy snowy cushion base -->
+        <ellipse cx="200" cy="264" rx="146" ry="22" fill="url(#snowGround)" />
+        <ellipse cx="200" cy="262" rx="112" ry="12" fill="rgba(165, 130, 175, 0.22)" />
+
+        <!-- Subtle floating heart between them -->
+        <path d="M200 112 C200 104, 188 102, 188 112 C188 120, 200 127, 200 127 C200 127, 212 120, 212 112 C212 102, 200 104, 200 112 Z" fill="#ff9bb2" opacity="0.85">
+          <animateTransform attributeName="transform" type="translate" values="0,0; 0,-6; 0,0" dur="2.6s" repeatCount="indefinite" />
+        </path>
+
+        <!-- ===== BROWN TABBY CAT (LEFT) ===== -->
+        <g class="cat-group">
+          <g class="breath-cat">
+            <!-- Tail -->
+            <path class="cat-tail" d="M106 238 C76 232, 62 204, 78 188 C86 180, 96 188, 92 198 C86 212, 98 220, 114 224 Z" fill="url(#catFur)" stroke="#6e3f20" stroke-width="2" />
+            <!-- Tail stripe -->
+            <path class="cat-tail" d="M77 199 Q84 202 89 197" fill="none" stroke="#63381b" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Body -->
+            <ellipse cx="152" cy="222" rx="50" ry="44" fill="url(#catFur)" />
+            <!-- Belly patch -->
+            <ellipse cx="158" cy="230" rx="28" ry="26" fill="#e8c8a9" opacity="0.9" />
+
+            <!-- Left cat ear -->
+            <path d="M116 146 L106 108 L142 128 Z" fill="url(#catFur)" />
+            <path d="M119 140 L113 118 L136 130 Z" fill="#f0b4a8" />
+            <!-- Right cat ear -->
+            <path d="M168 130 L194 106 L190 144 Z" fill="url(#catFur)" />
+            <path d="M172 132 L188 117 L185 140 Z" fill="#f0b4a8" />
+
+            <!-- Head -->
+            <ellipse cx="156" cy="164" rx="48" ry="41" fill="url(#catFur)" />
+
+            <!-- Tabby forehead stripes -->
+            <path d="M148 128 Q156 134 156 140" stroke="#6e3f20" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <path d="M162 128 Q158 135 160 141" stroke="#6e3f20" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <!-- Side cheek stripes -->
+            <path d="M114 166 L124 168" stroke="#6e3f20" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M113 174 L123 174" stroke="#6e3f20" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- Face: Open eyes -->
+            <g class="eye-open">
+              <circle cx="141" cy="164" r="5.5" fill="#2d1c14" />
+              <circle cx="139.2" cy="162" r="2" fill="#ffffff" />
+              <circle cx="174" cy="164" r="5.5" fill="#2d1c14" />
+              <circle cx="172.2" cy="162" r="2" fill="#ffffff" />
+            </g>
+            <!-- Face: Happy squint eyes -->
+            <g class="eye-happy" stroke="#2d1c14" stroke-width="3" fill="none" stroke-linecap="round">
+              <path d="M134 165 Q141 157 148 165" />
+              <path d="M167 165 Q174 157 181 165" />
+            </g>
+
+            <!-- Blush cheeks -->
+            <ellipse class="cheek-blush" cx="130" cy="176" rx="9" ry="5" fill="#ff94a8" fill-opacity="0.45" />
+            <ellipse class="cheek-blush" cx="183" cy="176" rx="9" ry="5" fill="#ff94a8" fill-opacity="0.45" />
+
+            <!-- Cute nose & mouth -->
+            <path d="M153 173 L161 173 L157 178 Z" fill="#f08c9d" />
+            <path d="M150 181 Q154 185 157 178 Q160 185 164 181" fill="none" stroke="#4a2b18" stroke-width="2.2" stroke-linecap="round" />
+
+            <!-- Whiskers -->
+            <g stroke="#5c361d" stroke-width="1.4" stroke-linecap="round" opacity="0.65">
+              <line x1="120" y1="173" x2="104" y2="170" />
+              <line x1="120" y1="178" x2="105" y2="180" />
+            </g>
+
+            <!-- Cozy Scarf around cat neck -->
+            <path d="M116 196 Q155 212 192 196" fill="none" stroke="#e84a5f" stroke-width="11" stroke-linecap="round" />
+            <path d="M132 202 L126 226 L138 225 L143 204 Z" fill="#d13b4f" />
+
+            <!-- Paws -->
+            <ellipse cx="132" cy="256" rx="14" ry="9" fill="#f3dfc9" />
+            <ellipse cx="174" cy="256" rx="14" ry="9" fill="#f3dfc9" />
+
+            <!-- Santa Hat on Cat (tilted cozily to the left) -->
+            <g transform="rotate(-10 154 128)">
+              <path d="M116 132 C126 88, 178 86, 186 132 Z" fill="url(#hatRed)" />
+              <path d="M132 106 C106 106, 98 124, 102 138" fill="none" stroke="url(#hatRed)" stroke-width="18" stroke-linecap="round" />
+              <!-- Fluffy brim -->
+              <rect x="108" y="122" width="84" height="17" rx="8.5" fill="#fffaf7" />
+              <!-- Pom-pom -->
+              <circle cx="99" cy="140" r="10.5" fill="#fffaf7" />
+            </g>
+          </g>
+        </g>
+
+        <!-- ===== WHITE BUNNY (RIGHT) ===== -->
+        <g class="bunny-group">
+          <g class="breath-bunny">
+            <!-- Long fluffy bunny ears -->
+            <g class="bunny-ear-left">
+              <ellipse cx="228" cy="100" rx="13" ry="38" fill="url(#bunnyFur)" stroke="#e2d9d4" stroke-width="1.5" />
+              <ellipse cx="228" cy="103" rx="7" ry="26" fill="#ffd2dc" />
+            </g>
+            <g class="bunny-ear-right">
+              <ellipse cx="268" cy="100" rx="13" ry="38" fill="url(#bunnyFur)" stroke="#e2d9d4" stroke-width="1.5" />
+              <ellipse cx="268" cy="103" rx="7" ry="26" fill="#ffd2dc" />
+            </g>
+
+            <!-- Fluffy bunny tail -->
+            <circle cx="294" cy="242" r="13" fill="#ffffff" stroke="#e5dce0" stroke-width="1" />
+
+            <!-- Body -->
+            <ellipse cx="246" cy="224" rx="48" ry="42" fill="url(#bunnyFur)" />
+            <ellipse cx="242" cy="232" rx="26" ry="24" fill="#fff5f7" opacity="0.9" />
+
+            <!-- Head -->
+            <ellipse cx="244" cy="168" rx="45" ry="39" fill="url(#bunnyFur)" />
+
+            <!-- Face: Open eyes -->
+            <g class="eye-open bunny-eye">
+              <circle cx="228" cy="168" r="5.2" fill="#2d1c14" />
+              <circle cx="226.4" cy="166.2" r="1.9" fill="#ffffff" />
+              <circle cx="260" cy="168" r="5.2" fill="#2d1c14" />
+              <circle cx="258.4" cy="166.2" r="1.9" fill="#ffffff" />
+            </g>
+            <!-- Face: Happy squint eyes -->
+            <g class="eye-happy" stroke="#2d1c14" stroke-width="3" fill="none" stroke-linecap="round">
+              <path d="M221 169 Q228 161 235 169" />
+              <path d="M253 169 Q260 161 267 169" />
+            </g>
+
+            <!-- Blush cheeks -->
+            <ellipse class="cheek-blush" cx="217" cy="179" rx="9" ry="5" fill="#ff9bb2" fill-opacity="0.5" />
+            <ellipse class="cheek-blush" cx="271" cy="179" rx="9" ry="5" fill="#ff9bb2" fill-opacity="0.5" />
+
+            <!-- Nose & smile -->
+            <ellipse cx="244" cy="177" rx="4" ry="3" fill="#ff9bb2" />
+            <path d="M238 183 Q241 187 244 180 Q247 187 250 183" fill="none" stroke="#5c464a" stroke-width="2" stroke-linecap="round" />
+
+            <!-- Cozy Mint/Gold Scarf around bunny neck -->
+            <path d="M208 200 Q244 214 280 200" fill="none" stroke="#ffd275" stroke-width="10" stroke-linecap="round" />
+            <path d="M256 206 L262 228 L272 226 L266 204 Z" fill="#f0bd55" />
+
+            <!-- Paws -->
+            <ellipse cx="222" cy="256" rx="13" ry="8.5" fill="#ffffff" />
+            <ellipse cx="264" cy="256" rx="13" ry="8.5" fill="#ffffff" />
+
+            <!-- Santa Hat on Bunny (tilted cozily to the right) -->
+            <g transform="rotate(10 248 134)">
+              <path d="M214 136 C222 94, 272 92, 282 136 Z" fill="url(#hatRed)" />
+              <path d="M262 110 C286 112, 296 128, 292 142" fill="none" stroke="url(#hatRed)" stroke-width="17" stroke-linecap="round" />
+              <!-- Fluffy brim -->
+              <rect x="208" y="126" width="80" height="16" rx="8" fill="#fffaf7" />
+              <!-- Pom-pom -->
+              <circle cx="294" cy="143" r="10" fill="#fffaf7" />
+            </g>
+          </g>
+        </g>
+
+        <!-- Tiny cuddling paw overlap between cat and bunny -->
+        <ellipse cx="198" cy="236" rx="12" ry="9" fill="#f3dfc9" />
+        <ellipse cx="206" cy="240" rx="11" ry="8" fill="#ffffff" />
+      </svg>
+
+      <!-- Subtle tap hint -->
+      <p class="text-[11px] sm:text-xs text-amber-100/70 -mt-1 mb-3 animate-pulse">
+        Нажми на котика и зайчика ❤️
+      </p>
+    </div>
+
+    <!-- Heartfelt Greeting Message Card -->
+    <section class="glass-card w-full rounded-3xl p-5 sm:p-6 text-center mt-2">
+      <p id="greeting-text" class="text-[15px] sm:text-base leading-relaxed text-amber-50/95 font-normal">
+        Спасибо, что ты есть. Пусть следующий год будет радостным и полным любви ❤️
+      </p>
+      <p id="greeting-signature" class="mt-3 text-xs sm:text-sm font-semibold text-amber-200/90">
+        - Твой любимый зайчик 🐾
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button
+          id="surprise-btn"
+          type="button"
+          class="btn-surprise w-full sm:w-auto px-6 py-3 rounded-2xl text-sm sm:text-[15px] font-bold text-slate-900 tracking-wide cursor-pointer"
+        >
+          Салют любви
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // ===== Twinkling Stars Background =====
+      const starsLayer = document.getElementById('stars-layer');
+      const starCount = window.innerWidth < 640 ? 28 : 48;
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2.5 + 1.2;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 68}%`;
+        star.style.animationDelay = `${Math.random() * 4}s`;
+        star.style.animationDuration = `${2.4 + Math.random() * 2.5}s`;
+        starsLayer.appendChild(star);
+      }
+
+      // ===== Optional Web Audio Winter Chime =====
+      let soundEnabled = false;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playChime(type = 'soft') {
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime;
+          const notes = type === 'burst'
+            ? [523.25, 659.25, 783.99, 1046.5]
+            : [659.25, 783.99];
+
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.07, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.85);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.9);
+          });
+        } catch (_) {
+          // Fail silently if audio is restricted
+        }
+      }
+
+      const soundToggle = document.getElementById('sound-toggle');
+      const soundIcon = document.getElementById('sound-icon');
+      const soundLabel = document.getElementById('sound-label');
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔔' : '🔇';
+        soundLabel.textContent = soundEnabled ? 'Звук вкл.' : 'Звук выкл.';
+        if (soundEnabled) playChime('soft');
+      });
+
+      // ===== Canvas: Smooth 60fps Snowflakes + Confetti Burst =====
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Snowflakes
+      const flakes = Array.from({ length: window.innerWidth < 640 ? 42 : 70 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.6 + 1.1,
+        vy: Math.random() * 0.75 + 0.35,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.55 + 0.35,
+        wobble: Math.random() * Math.PI * 2,
+      }));
+
+      // Burst particles (hearts & golden sparkles)
+      const particles = [];
+
+      function launchBurst(originX = width / 2, originY = height * 0.42, count = 48) {
+        const colors = ['#ffd98a', '#ff85a2', '#fff3c4', '#ffb3c6', '#ffa96b', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 6.5 + 2.5;
+          const isHeart = Math.random() < 0.36;
+          particles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.6,
+            size: isHeart ? Math.random() * 6 + 7 : Math.random() * 3.5 + 2.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: Math.random() * 0.012 + 0.01,
+            gravity: 0.11,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.16,
+            isHeart,
+          });
+        }
+      }
+
+      function drawHeart(x, y, size, color, alpha, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        const s = size * 0.5;
+        ctx.moveTo(0, s * 0.6);
+        ctx.bezierCurveTo(-s * 1.4, -s * 0.5, -s * 0.7, -s * 1.5, 0, -s * 0.5);
+        ctx.bezierCurveTo(s * 0.7, -s * 1.5, s * 1.4, -s * 0.5, 0, s * 0.6);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw snowflakes
+        for (const f of flakes) {
+          f.wobble += 0.015;
+          f.x += f.vx + Math.sin(f.wobble) * 0.25;
+          f.y += f.vy;
+
+          if (f.y > height + 6) {
+            f.y = -6;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 6) f.x = -6;
+          if (f.x < -6) f.x = width + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 245, ${f.alpha})`;
+          ctx.fill();
+        }
+
+        // Draw burst particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          if (p.isHeart) {
+            drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rot);
+          } else {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+            ctx.restore();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      // ===== Interactive Cat & Bunny Tap/Click =====
+      const characters = document.getElementById('characters');
+      let happyTimer = null;
+
+      function spawnFloatingHearts(clientX, clientY) {
+        const symbols = ['❤️', '💖', '✨', '💕', '🌟'];
+        for (let i = 0; i < 6; i++) {
+          const el = document.createElement('span');
+          el.className = 'float-heart';
+          el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          el.style.left = `${clientX + (Math.random() - 0.5) * 70}px`;
+          el.style.top = `${clientY + (Math.random() - 0.5) * 30}px`;
+          el.style.setProperty('--drift', `${(Math.random() - 0.5) * 90}px`);
+          el.style.setProperty('--rot', `${(Math.random() - 0.5) * 40}deg`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1550);
+        }
+      }
+
+      function triggerSnuggle(e) {
+        const rect = characters.getBoundingClientRect();
+        const x = (e && e.clientX) ? e.clientX : rect.left + rect.width / 2;
+        const y = (e && e.clientY) ? e.clientY : rect.top + rect.height * 0.45;
+
+        characters.classList.remove('snuggle-bounce');
+        void characters.offsetWidth; // trigger reflow
+        characters.classList.add('snuggle-bounce', 'is-happy');
+
+        spawnFloatingHearts(x, y);
+        playChime('soft');
+
+        clearTimeout(happyTimer);
+        happyTimer = setTimeout(() => {
+          characters.classList.remove('is-happy');
+        }, 1250);
+      }
+
+      characters.addEventListener('click', triggerSnuggle);
+      characters.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerSnuggle();
+        }
+      });
+
+      // ===== Surprise Button =====
+      const surpriseBtn = document.getElementById('surprise-btn');
+      surpriseBtn.addEventListener('click', () => {
+        const rect = characters.getBoundingClientRect();
+        launchBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.38, 60);
+        setTimeout(() => launchBurst(width * 0.25, height * 0.32, 34), 180);
+        setTimeout(() => launchBurst(width * 0.75, height * 0.32, 34), 320);
+
+        characters.classList.remove('snuggle-bounce');
+        void characters.offsetWidth;
+        characters.classList.add('snuggle-bounce', 'is-happy');
+        clearTimeout(happyTimer);
+        happyTimer = setTimeout(() => characters.classList.remove('is-happy'), 1800);
+
+        playChime('burst');
+      });
+    })();
+  </script>
+</body>
+</html>
